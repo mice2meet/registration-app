@@ -47,7 +47,6 @@ export function RegistrationForm() {
     if (!form?.logicRules) return;
     const hidden = new Set<number>();
 
-    // By default if rules exist, hide fields that are targets of thenShow
     const logicTargetIds = new Set<number>();
     form.logicRules.forEach(r => {
       if (r.rule?.thenShow) {
@@ -55,10 +54,8 @@ export function RegistrationForm() {
       }
     });
 
-    // Start with logic targets hidden
     logicTargetIds.forEach(id => hidden.add(id));
 
-    // Evaluate rules
     form.logicRules.forEach(ruleItem => {
       const rule = ruleItem.rule;
       if (!rule || !rule.if) return;
@@ -117,7 +114,6 @@ export function RegistrationForm() {
         answers,
       });
 
-      // Save answers in sessionStorage for summary page
       sessionStorage.setItem(`registration_${reg.id}`, JSON.stringify({
         registration: reg,
         event,
@@ -138,28 +134,28 @@ export function RegistrationForm() {
   if (!form || !event) return <div className="error">Form or Event not found</div>;
 
   const branding = event.brandingColors || {};
-  const formStyles = {
-    fontFamily: branding.fontFamily === 'system' ? 'system-ui, sans-serif' : branding.fontFamily || 'inherit',
-    backgroundColor: branding.background || '#f8fafc',
-    color: branding.text || '#1e293b',
-  };
+  const primary = branding.primary || '#b8860b';
+  const secondary = branding.secondary || '#f3e5ab';
+  const textColor = branding.text || '#1a1a1a';
 
   const selectedType = types.find(t => t.id === selectedTypeId);
 
   return (
-    <div className="registration-page" style={formStyles}>
-      <div className="registration-container">
-        {event.brandingLogoUrl && (
-          <div className="registration-logo">
-            <img src={event.brandingLogoUrl} alt={event.name} />
+    <div className="registration-page">
+      {/* Brand Header Banner */}
+      <header className="brand-banner" style={{
+        backgroundColor: primary,
+        color: '#fff'
+      }}>
+        <div className="banner-content">
+          <div className="event-title">{event.name}</h1>
+          <div className="event-subtitle">
+            {event.description || 'Registration Form'}
           </div>
-        )}
+        </div>
+      </header>
 
-        <header className="registration-header">
-          <h1>{event.name}</h1>
-          <p className="form-subtitle">{form.name}</p>
-        </header>
-
+      <div className="registration-container">
         <form onSubmit={handleSubmit} className="registration-form-card">
           {/* Registration Type Selector */}
           {types.length > 0 && (
@@ -190,7 +186,7 @@ export function RegistrationForm() {
             </div>
           )}
 
-          {/* Form Fields & Sections */}
+          {/* Form Fields */}
           <div className="form-fields">
             {form.fields?.map(field => {
               if (hiddenFieldIds.has(field.id)) return null;
@@ -236,7 +232,7 @@ export function RegistrationForm() {
                       value={answers[field.id] || ''}
                       onChange={e => handleInputChange(field.id, e.target.value)}
                     >
-                      <option value="">Select an option</option>
+                      <option value="">Select an option...</option>
                       {parsedOptions.map((opt, i) => (
                         <option key={i} value={opt}>{opt}</option>
                       ))}
@@ -360,7 +356,7 @@ export function RegistrationForm() {
               className="submit-btn"
               disabled={submitting}
               style={{
-                backgroundColor: branding.buttonBackground || '#2563eb',
+                backgroundColor: branding.buttonBackground || '#b84b10',
                 color: branding.buttonText || '#ffffff',
               }}
             >
