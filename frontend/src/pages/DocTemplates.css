@@ -1,0 +1,23 @@
+.doc-templates-page { max-width: 1200px; margin: 0 auto; }
+.page-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 24px; }
+.page-header h1 { margin: 0; font-size: 28px; font-weight: 700; color: #1e293b; }
+.templates-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; }
+.template-card { background: white; border: 1px solid #e2e8f0; border-radius: 12px; padding: 20px; }
+.template-header { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; }
+.template-header h3 { margin: 0; flex: 1; font-size: 16px; }
+.template-preview { font-size: 14px; color: #64748b; }
+.preview-content { max-height: 100px; overflow: hidden; }
+.empty-state { grid-column: 1/-1; text-align: center; padding: 60px; color: #94a3b8; }
+.modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,.4); display: flex; align-items: center; justify-content: center; z-index: 1000; padding: 20px; }
+.modal { background: white; border-radius: 12px; padding: 24px; width: 100%; max-width: 600px; max-height: 90vh; overflow-y: auto; box-shadow: 0 20px 40px rgba(0,0,0,.15); }
+.modal h2 { margin: 0 0 20px; font-size: 20px; }
+.modal-actions { display: flex; justify-content: flex-end; gap: 12px; margin-top: 20px; }
+.form-group { margin-bottom: 16px; }
+.form-group label { display: block; margin-bottom: 6px; font-size: 13px; font-weight: 500; color: #374151; }
+.form-group input, .form-group textarea { width: 100%; padding: 10px 12px; border: 1px solid #e2e8f0; border-radius: 6px; font-size: 14px; box-sizing: border-box; }
+.icon-btn { padding: 6px 12px; border: 1px solid #e2e8f0; background: #f8fafc; border-radius: 6px; cursor: pointer; }
+.icon-btn.danger { color: #ef4444; }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 10px 20px; border-radius: 8px; font-size: 14px; font-weight: 500; cursor: pointer; border: none; }
+.btn-primary { background: #2563eb; color: white; }
+.btn-secondary { background: #f1f5f9; color: #475569; }
+.loading { text-align: center; padding: 60px; color: #64748b; }
