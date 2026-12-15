@@ -1,7 +1,7 @@
-import { useState } from 'react';
+﻿import { useState } from 'react';
 import { Plus, Search, Settings, Trash2, Edit, Copy } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
-import { getEvents, createEvent } from '../api/client';
+import { getEvents, createEvent, deleteEvent } from '../api/clientDemo';
 import './EventList.css';
 
 interface EventListProps {
@@ -34,7 +34,8 @@ export function EventList({ events, onSelect }: EventListProps) {
   const handleDelete = async (id: number) => {
     if (!confirm('Delete this event?')) return;
     try {
-      await fetch(`http://localhost:3001/api/events/${id}`, { method: 'DELETE' });
+      await deleteEvent(id);
+      window.dispatchEvent(new Event('demo-data-changed'));
       setRefreshKey(k => k + 1);
     } catch (e) {
       alert('Failed to delete');

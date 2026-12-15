@@ -1,7 +1,7 @@
-import { useEffect, useState } from 'react';
+﻿import { useEffect, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { getForm, getEvent, getTypes, createRegistration, uploadFile } from '../api/client';
-import { Form, Event, RegistrationType, FormField } from '../api/client';
+import { getForm, getEvent, getTypes, createRegistration, uploadFile } from '../api/clientDemo';
+import { type Form, type Event, type RegistrationType, type FormField } from '../api/clientDemo';
 import './RegistrationForm.css';
 
 export function RegistrationForm() {

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+﻿import { useEffect, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import {
   Plus, Trash2, GripVertical, Settings, Copy, Eye, ChevronDown, ChevronUp,
@@ -6,15 +6,15 @@ import {
 } from 'lucide-react';
 import {
   DndContext, closestCenter, KeyboardSensor, PointerSensor,
-  useSensor, useSensors, DragEndEvent
+  useSensor, useSensors, type DragEndEvent
 } from '@dnd-kit/core';
 import {
   SortableContext, sortableKeyboardCoordinates,
   verticalListSortingStrategy, useSortable
 } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
-import { getForm, updateForm, addField, updateField, deleteField, addLogicRule, deleteLogicRule, getEvent, uploadFile } from '../api/client';
-import { Form, FormField, LogicRule } from '../api/client';
+import { getForm, updateForm, addField, updateField, deleteField, addLogicRule, deleteLogicRule, getEvent, uploadFile } from '../api/clientDemo';
+import { type Form, type FormField, type LogicRule } from '../api/clientDemo';
 import './FormBuilder.css';
 
 // Draggable form element component

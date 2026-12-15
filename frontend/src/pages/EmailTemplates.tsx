@@ -1,7 +1,7 @@
-import { useEffect, useState } from 'react';
+﻿import { useEffect, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { getTemplates, createTemplate, updateTemplate, deleteTemplate } from '../api/client';
-import { EmailTemplate } from '../api/client';
+import { getTemplates, createTemplate, updateTemplate, deleteTemplate } from '../api/clientDemo';
+import { type EmailTemplate } from '../api/clientDemo';
 import './EmailTemplates.css';
 
 export function EmailTemplates() {

@@ -1,8 +1,8 @@
-import { useEffect, useState } from 'react';
+﻿import { useEffect, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { Plus, Edit, Trash2, Settings, Copy, Users, FileText, Mail, Download } from 'lucide-react';
-import { getEvent, updateEvent, getForms, getTypes, createType } from '../api/client';
-import { Event, Form, RegistrationType, BrandingColors } from '../api/client';
+import { getEvent, updateEvent, getForms, getTypes, createType, deleteForm, deleteType } from '../api/clientDemo';
+import { type Event, type Form, type RegistrationType, type BrandingColors } from '../api/clientDemo';
 import './EventDetail.css';
 
 export function EventDetail() {
@@ -86,7 +86,8 @@ export function EventDetail() {
   const handleDeleteForm = async (formId: number) => {
     if (!confirm('Delete this form?')) return;
     try {
-      await fetch(`http://localhost:3001/api/forms/${formId}`, { method: 'DELETE' });
+      await deleteForm(formId);
+      window.dispatchEvent(new Event('demo-data-changed'));
       loadData();
     } catch (e) {
       alert('Failed to delete');
@@ -96,7 +97,8 @@ export function EventDetail() {
   const handleDeleteType = async (typeId: number) => {
     if (!confirm('Delete this registration type?')) return;
     try {
-      await fetch(`http://localhost:3001/api/types/${typeId}`, { method: 'DELETE' });
+      await deleteType(typeId);
+      window.dispatchEvent(new Event('demo-data-changed'));
       loadData();
     } catch (e) {
       alert('Failed to delete');
@@ -427,8 +429,8 @@ export function EventDetail() {
               <label>Currency</label>
               <select value={newTypeCurrency} onChange={e => setNewTypeCurrency(e.target.value)}>
                 <option value="USD">USD ($)</option>
-                <option value="EUR">EUR (€)</option>
-                <option value="GBP">GBP (£)</option>
+                <option value="EUR">EUR (â‚¬)</option>
+                <option value="GBP">GBP (Â£)</option>
               </select>
             </div>
             <div className="modal-actions">

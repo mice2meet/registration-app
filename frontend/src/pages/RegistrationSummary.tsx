@@ -1,7 +1,7 @@
-import { useEffect, useState } from 'react';
+﻿import { useEffect, useState } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
-import { getEvent, getForm, getTypes, createPaymentIntent, uploadFile } from '../api/client';
-import { Event, Form, RegistrationType, Registration } from '../api/client';
+import { createPaymentIntent, uploadFile } from '../api/clientDemo';
+import { type Event, type Form, type RegistrationType, type Registration } from '../api/clientDemo';
 import { generateCertificate, generateBadge, generateQR } from '../utils/documents';
 import './RegistrationSummary.css';
 
@@ -18,7 +18,8 @@ export function RegistrationSummary() {
   const [loading, setLoading] = useState(true);
   const [generatingDocs, setGeneratingDocs] = useState(false);
   const [paymentUrl, setPaymentUrl] = useState<string | null>(null);
-  const [receiptUrl, setReceiptUrl] = useState<string | null>(null);
+  const [certificateUrl, setCertificateUrl] = useState<string | null>(null);
+  const [badgeUrl, setBadgeUrl] = useState<string | null>(null);
 
   useEffect(() => {
     if (!regId) {
@@ -41,7 +42,6 @@ export function RegistrationSummary() {
       setAnswers(ans);
 
       if (typ?.priceCents > 0 && !reg?.paid) {
-        // Create payment intent
         const intent = await createPaymentIntent({
           amount: typ.priceCents,
           currency: typ.currency || 'USD',
@@ -57,39 +57,34 @@ export function RegistrationSummary() {
     setLoading(false);
   };
 
-  const handlePaymentSuccess = () => {
-    // In real app, this would be called by Stripe webhook
-    alert('Payment successful! Redirecting to confirmation...');
-    navigate(`/event/${event?.id}/form/${form?.id}/confirmation?regId=${registration?.id}`);
-  };
-
   const generateDynamicDocs = async () => {
     if (!event || !registration) return;
     setGeneratingDocs(true);
     try {
-      // Generate certificate
+      const name = answers['Full Name'] || Object.values(answers)[0] || 'Attendee';
+      const qrUrl = await generateQR(`https://example.com/checkin/${registration.id}`);
+
       const certFile = await generateCertificate({
         eventName: event.name,
-        attendeeName: answers['Full Name'] || 'Attendee',
-        qrCodeUrl: await generateQR(`https://yourdomain.com/checkin/${registration.id}`),
-        template: event.documentTemplates?.find(t => t.name === 'Certificate')?.contentHtml || ''
+        attendeeName: String(name),
+        qrCodeUrl: qrUrl,
+        template: '',
       });
 
-      // Generate badge
       const badgeFile = await generateBadge({
         eventName: event.name,
-        attendeeName: answers['Full Name'] || 'Attendee',
-        details: Object.entries(answers).filter(([k]) => !['Full Name', 'Email', 'Terms', 'Privacy'].includes(k)).map(([k, v]) => `${k}: ${v}`).join('\n'),
-        qrCodeUrl: await generateQR(`https://yourdomain.com/checkin/${registration.id}`)
+        attendeeName: String(name),
+        details: Object.entries(answers).map(([k, v]) => `${k}: ${v}`).join('\n'),
+        qrCodeUrl: qrUrl,
       });
 
-      // Upload to get URLs
-      const [certUrl, badgeUrl] = await Promise.all([
+      const [certResult, badgeResult] = await Promise.all([
         uploadFile(certFile),
-        uploadFile(badgeFile)
+        uploadFile(badgeFile),
       ]);
 
-      setReceiptUrl(certUrl);
+      setCertificateUrl(certResult.url);
+      setBadgeUrl(badgeResult.url);
       alert('Certificate and badge generated!');
     } catch (e) {
       console.error(e);
@@ -101,21 +96,13 @@ export function RegistrationSummary() {
   const sendConfirmationEmail = async () => {
     if (!event || !registration) return;
     try {
-      await fetch('http://localhost:3001/api/emails/send', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          eventId: event.id,
-          templateName: 'Confirmation',
-          recipient: answers['Email'] || '',
-          data: { registration, event, form, answers },
-          attachments: [
-            { url: receiptUrl, filename: 'certificate.pdf', type: 'application/pdf' },
-            { url: badgeUrl, filename: 'badge.png', type: 'image/png' }
-          ]
-        })
-      );
-      alert('Confirmation email sent!');
+      // Mock sending email in demo mode
+      console.log('Demo mode: Sending email', {
+        to: answers['Email'] || '',
+        template: 'Confirmation',
+        data: { registration, event, form, answers }
+      });
+      alert('Confirmation email sent (demo mode)!');
     } catch (e) {
       alert('Failed to send email');
     }
@@ -124,9 +111,11 @@ export function RegistrationSummary() {
   if (loading) return <div className="loading">Loading registration summary...</div>;
   if (!registration || !event || !form) return <div className="error">Registration data not found</div>;
 
-  const branding = event.brandingColors || {};
-  const isPaid = type?.priceCents > 0 && registration?.paid;
+  const branding = event.brandingColors || ({} as any);
+  const isPaid = Boolean(type?.priceCents && type.priceCents > 0 && registration?.paid);
+  const needsPayment = Boolean(type?.priceCents && type.priceCents > 0 && !registration?.paid);
   const totalAmount = type?.priceCents ? (type.priceCents / 100).toFixed(2) : '0.00';
+  const statusClass = registration.paid ? 'paid' : 'pending';
 
   return (
     <div className="summary-page" style={{ backgroundColor: branding.background || '#f8fafc' }}>
@@ -151,14 +140,14 @@ export function RegistrationSummary() {
             </div>
             <div className="detail-item">
               <span className="label">Type</span>
-              <span className="value">{type?.name}</span>
+              <span className="value">{type?.name || 'â€”'}</span>
             </div>
             <div className="detail-item full-width">
               <span className="label">Your Answers</span>
               <div className="answers-list">
                 {form.fields?.map(field => {
-                  const answer = answers[field.id];
-                  if (!answer) return null;
+                  const answer = answers[field.id] ?? answers[String(field.id)];
+                  if (answer === undefined || answer === null || answer === '') return null;
                   return (
                     <div key={field.id} className="answer-item">
                       <span className="answer-label">{field.label}:</span>
@@ -168,20 +157,18 @@ export function RegistrationSummary() {
                 })}
               </div>
             </div>
-            {type?.priceCents > 0 && (
+            {type?.priceCents ? (
               <div className="detail-item full-width">
                 <span className="label">Payment Status</span>
-                <span className="value status {
-                  registration.paid ? 'paid' : 'pending'
-                }">
-                  {registration.paid ? 'Paid ✓' : 'Pending Payment'}
+                <span className={`value status ${statusClass}`}>
+                  {registration.paid ? 'Paid âœ“' : 'Pending Payment'}
                 </span>
               </div>
-            )}
+            ) : null}
           </div>
         </div>
 
-        {paymentUrl && !registration.paid && (
+        {needsPayment && (
           <div className="payment-section">
             <h2>Complete Payment</h2>
             <div className="payment-notice">
@@ -189,60 +176,55 @@ export function RegistrationSummary() {
               <button
                 className="btn btn-primary"
                 onClick={() => {
-                  // In real app, redirect to Stripe checkout
-                  window.location.href = `/stripe/checkout?client_secret=${paymentUrl}&regId=${registration.id}`;
+                  handlePaymentSuccess();
                 }}
               >
                 Pay Now
               </button>
+              {paymentUrl ? <p style={{ fontSize: 12, color: '#94a3b8', marginTop: 8 }}>Payment intent: {paymentUrl}</p> : null}
             </div>
           </div>
         )}
 
-        {isPaid && registration.paid && (
+        {isPaid && (
           <div className="documents-section">
             <h2>Your Confirmation</h2>
             <div className="confirmation-actions">
-              {receiptUrl && (
+              {certificateUrl && (
                 <div className="doc-item">
-                  <span className="doc-icon">📄</span>
-                  <span>Certificate & Receipt</span>
-                  <button className="btn btn-secondary" onClick={() => window.open(receiptUrl)}>
+                  <span>Certificate &amp; Receipt</span>
+                  <button className="btn btn-secondary" onClick={() => window.open(certificateUrl, '_blank')}>
                     Download
                   </button>
                 </div>
               )}
               {badgeUrl && (
                 <div className="doc-item">
-                  <span className="doc-icon">🎫</span>
                   <span>Badge</span>
-                  <button className="btn btn-secondary" onClick={() => window.open(badgeUrl)}>
+                  <button className="btn btn-secondary" onClick={() => window.open(badgeUrl, '_blank')}>
                     Download
                   </button>
+                </div>
               )}
+              {!certificateUrl && !badgeUrl && <p>Documents will appear here after generation.</p>}
             </div>
           </div>
         )}
 
         <div className="summary-actions">
-          <button
-            className="btn btn-primary"
-            onClick={sendConfirmationEmail}
-            disabled={!answers.Email}
-          >
+          <button className="btn btn-primary" onClick={sendConfirmationEmail} disabled={!answers['Email']}>
             Send Confirmation Email
           </button>
-          {!isPaid && (
-            <button
-              className="btn btn-secondary"
-              onClick={() => generateDynamicDocs()}
-              disabled={generatingDocs}
-            >
-              {generatingDocs ? 'Generating...' : 'Generate Certificate/Badge'}
-            </button>
-          )}
+          <button className="btn btn-secondary" onClick={generateDynamicDocs} disabled={generatingDocs}>
+            {generatingDocs ? 'Generating...' : 'Generate Certificate / Badge'}
+          </button>
         </div>
       </div>
     </div>
   );
+
+  function handlePaymentSuccess() {
+    alert('Payment received (demo). In production this connects to Stripe.');
+  }
 }
+

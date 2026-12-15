@@ -1,7 +1,7 @@
-import { useEffect, useState } from 'react';
+﻿import { useEffect, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { getDocTemplates, createDocTemplate, updateDocTemplate, deleteDocTemplate, uploadFile } from '../api/client';
-import { DocumentTemplate } from '../api/client';
+import { getDocTemplates, createDocTemplate, updateDocTemplate, deleteDocTemplate, uploadFile } from '../api/clientDemo';
+import { type DocumentTemplate } from '../api/clientDemo';
 import './DocTemplates.css';
 
 export function DocTemplates() {
